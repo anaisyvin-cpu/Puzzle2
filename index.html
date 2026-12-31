@@ -1,0 +1,65 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b98f62"><title>Ma boîte à puzzles</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--lin:#eee8dc;--papier:#fbf8f2;--kraft:#b98f62;--encre:#2e332f;--canard:#23676b;--moutarde:#e0a32e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--lin) repeating-linear-gradient(90deg,#0000 0 3px,#8a70500a 3px 4px);color:var(--encre);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Alegreya,Georgia,serif;margin:0}
+header{background:var(--kraft);padding:calc(14px + env(safe-area-inset-top)) 16px 22px;position:relative;margin-bottom:22px}
+header:after{content:"";position:absolute;width:36px;height:36px;border-radius:50%;background:var(--kraft);left:44px;bottom:-18px}
+header h1{font-size:28px}
+main,dialog form{padding:0 14px}
+input,select,textarea,button{font:inherit;color:inherit;min-height:46px;border-radius:10px;border:1px solid #c9bba4;background:var(--papier);padding:8px 12px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--canard)}
+button{cursor:pointer;font-weight:700}.p{background:var(--canard);color:#fff;border:0}
+:focus-visible{outline:3px solid var(--moutarde)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.col{display:grid;gap:10px;margin:10px 0}
+.card{display:flex;gap:12px;background:var(--papier);border-radius:14px;padding:12px;margin:12px 0;box-shadow:0 3px 0 #cdbb9d;text-align:left;border:0}
+.card img,.ph{width:78px;height:78px;object-fit:cover;border-radius:8px;background:#ddcdb1;flex:none}
+.card h3{font-size:19px}.card small{display:block;font-weight:400}
+nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--papier);border-top:3px solid var(--kraft);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;background:none;font-size:13px;padding:4px}nav .on{background:var(--canard);color:#fff}
+#add{position:fixed;right:16px;bottom:calc(82px + env(safe-area-inset-bottom));width:auto;background:var(--moutarde);border:0;box-shadow:0 4px 10px #0004;border-radius:30px;padding:0 20px;min-height:56px}
+dialog{border:0;padding:0 0 20px;width:100%;max-width:560px;max-height:100dvh;height:100dvh;background:var(--lin);color:var(--encre)}
+fieldset{border:0;background:var(--papier);border-radius:14px;margin:14px 0;padding:12px;display:grid;gap:10px}
+legend{font:800 19px Alegreya,serif;float:left;width:100%}
+label{display:grid;gap:3px;font-size:14px}label.c{display:flex;gap:10px;align-items:center;min-height:40px}
+video,#prev{width:100%;border-radius:12px;max-height:45vh;object-fit:contain}
+.bar{position:sticky;bottom:-20px;background:var(--lin);padding:10px 0}
+</style></head><body>
+<header><h1>Ma boîte à puzzles</h1><div id="count"></div></header>
+<main>
+<input id="q" type="search" placeholder="Titre, marque, artiste, code…" aria-label="Rechercher">
+<details><summary style="padding:12px 0">Filtres</summary><div class="g">
+<select id="fs" aria-label="Statut"><option value="">Tous les statuts</option><option value="attente" selected>En attente</option><option value="encours">En cours</option><option value="fait">Déjà faits</option></select>
+<select id="fp" aria-label="Pièces"><option value="">Toutes tailles</option><option value="0-499">Moins de 500</option><option value="500-999">500 à 999</option><option value="1000-1499">1000 à 1499</option><option value="1500-999999">1500 et plus</option></select>
+<select id="fo" aria-label="Occasion"><option value="">Neuf et occasion</option><option value="oui">Occasion</option><option value="non">Neuf</option></select>
+<select id="fr" aria-label="Origine"><option value="">Toute origine</option><option>Illustration d'auteur</option><option>IA</option><option>Autre</option><option>Inconnu</option></select>
+<input id="fa" list="artists" placeholder="Illustrateur">
+<label class="c"><input type="checkbox" id="fc">À céder</label></div></details>
+<div id="list"></div>
+<div class="col"><button id="json">Sauvegarder (JSON)</button><button id="csv">Exporter en tableur (CSV)</button><label>Restaurer une sauvegarde JSON<input type="file" id="imp" accept=".json,application/json"></label></div>
+</main>
+<button id="add">＋ Ajouter</button>
+<nav><button data-t="attente" class="on">En attente</button><button data-t="encours">En cours</button><button data-t="fait">Déjà faits</button><button data-t="ceder">À céder / trier</button></nav>
+<datalist id="artists"></datalist>
+
+<dialog id="scan"><form method="dialog"><h2 style="padding:14px 0">Ajouter un puzzle</h2><div class="col">
+<video id="vid" playsinline muted hidden></video><p id="msg" role="status"></p>
+<button type="button" class="p" id="go">Scanner le code-barres</button>
+<input id="code" inputmode="numeric" placeholder="Ou tapez le code-barres">
+<button type="button" id="find">Chercher ce code</button>
+<button type="button" id="manual">Saisir manuellement</button>
+<button>Fermer</button></div></form></dialog>
+
+<dialog id="sheet"><form id="f"><h2 style="padding:14px 0">Fiche puzzle</h2>
+<img id="prev" alt="Boîte du puzzle" hidden>
+<label>Photo de la boîte<input type="file" id="photo" accept="image/*" capture="environment"></label>
+<div id="fields"></div>
+<button type="button" id="web">Chercher ce code sur le web</button>
+<div class="bar g"><button type="button" id="cancel">Annuler</button><button class="p">Enregistrer</button></div>
+<button type="button" id="del">Supprimer ce puzzle</button></form></dialog>
+<script src="app.js"></script></body></html>
